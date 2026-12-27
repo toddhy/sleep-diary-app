@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatTime12h, parseTime12h, toMinutesFromMidnight } from '../../shared/time.js';
 
 interface TimeInput12hProps {
@@ -24,15 +24,17 @@ export function TimeInput12h({ id, label, value, onChange }: TimeInput12hProps) 
   const [text, setText] = useState(parsedInitial.text);
   const [period, setPeriod] = useState<'AM' | 'PM'>(parsedInitial.period);
   const [error, setError] = useState<string | null>(null);
+  const isFocusedRef = useRef(false);
 
   useEffect(() => {
+    if (isFocusedRef.current) return;
     const next = splitTime(value);
     setText(next.text);
     setPeriod(next.period);
     setError(null);
   }, [value]);
 
-  const validateAndEmit = (nextText: string, nextPeriod: 'AM' | 'PM') => {
+  const validateAndEmit = (nextText: string, nextPeriod: 'AM' | 'PM', formatText: boolean) => {
     const trimmed = nextText.trim();
     if (!trimmed) {
       setError('Enter time as HH:MM');
@@ -41,9 +43,13 @@ export function TimeInput12h({ id, label, value, onChange }: TimeInput12hProps) 
     const candidate = /(?:am|pm)$/i.test(trimmed) ? trimmed : `${trimmed} ${nextPeriod}`;
     try {
       const t = parseTime12h(candidate);
+      const formatted = formatTime12h(toMinutesFromMidnight(t));
       setError(null);
       setPeriod(t.period);
-      onChange(formatTime12h(toMinutesFromMidnight(t)));
+      if (formatText) {
+        setText(`${t.hour}:${String(t.minute).padStart(2, '0')}`);
+      }
+      onChange(formatted);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid time');
     }
@@ -61,12 +67,24 @@ export function TimeInput12h({ id, label, value, onChange }: TimeInput12hProps) 
           inputMode="numeric"
           placeholder="10:30"
           value={text}
+          onFocus={() => {
+            isFocusedRef.current = true;
+          }}
           onChange={(e) => {
             const v = e.target.value;
             setText(v);
-            validateAndEmit(v, period);
+            validateAndEmit(v, period, false);
           }}
-          onBlur={() => validateAndEmit(text, period)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              validateAndEmit(text, period, true);
+            }
+          }}
+          onBlur={() => {
+            isFocusedRef.current = false;
+            validateAndEmit(text, period, true);
+          }}
           aria-invalid={error !== null}
           aria-describedby={error ? `${id}-error` : undefined}
           style={{
@@ -84,7 +102,7 @@ export function TimeInput12h({ id, label, value, onChange }: TimeInput12hProps) 
               type="button"
               onClick={() => {
                 setPeriod(p);
-                validateAndEmit(text, p);
+                validateAndEmit(text, p, true);
               }}
               aria-pressed={period === p}
               style={{
