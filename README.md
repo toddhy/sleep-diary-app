@@ -1,8 +1,5 @@
-<<<<<<< HEAD
-# Sleep Diary (Local-First)
-=======
 # Sleep Diary App
->>>>>>> 4cd0f33821fa68703bc65104ef8ee7803b1dca2d
+
 
 A `localhost`-only TypeScript application with 9 sleep-log prompts (based on the Consensus Sleep Diary) and 7 derived sleep statistics with local SQLite persistence (`data/sleep.db`).
 
