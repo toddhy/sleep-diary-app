@@ -4,4 +4,3 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 implementation_plan.md
-package-lock.json
