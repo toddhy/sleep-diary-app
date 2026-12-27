@@ -1,6 +1,6 @@
-# Consensus Sleep Diary (Local-First)
+# Sleep Diary (Local-First)
 
-A `localhost`-only TypeScript application implementing the 9 Consensus Sleep Diary prompts and 7 derived sleep statistics with local SQLite persistence (`data/sleep.db`).
+A `localhost`-only TypeScript application with 9 sleep-log prompts (based on the Consensus Sleep Diary) and 7 derived sleep statistics with local SQLite persistence (`data/sleep.db`).
 
 ## Features
 

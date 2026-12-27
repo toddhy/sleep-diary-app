@@ -159,7 +159,7 @@ export function App() {
           borderBottom: '1px solid #e2e8f0',
         }}
       >
-        <h1 style={{ margin: 0, fontSize: '1.4rem' }}>Consensus Sleep Diary</h1>
+        <h1 style={{ margin: 0, fontSize: '1.4rem' }}>Sleep Diary</h1>
         <BackupBar />
       </header>
 
